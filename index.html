@@ -1,0 +1,2894 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="아이패드 노트">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%232563eb'/%3E%3Crect x='26' y='22' width='76' height='84' rx='10' fill='%23ffffff'/%3E%3Cline x1='40' y1='46' x2='88' y2='46' stroke='%23cbd5e1' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='40' y1='64' x2='88' y2='64' stroke='%23cbd5e1' stroke-width='5' stroke-linecap='round'/%3E%3Cline x1='40' y1='82' x2='70' y2='82' stroke='%23cbd5e1' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M74 92l24-24 8 8-24 24-11 3z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <title>아이패드 노트</title>
+  <style>
+    :root {
+      --bg: #f4f3ef;
+      --sidebar-bg: #faf9f6;
+      --surface: #ffffff;
+      --border: #e5e2db;
+      --border-strong: #d6d3cb;
+      --ink: #1c1917;
+      --muted: #78716c;
+      --brand: #2563eb;
+      --brand-hover: #1d4ed8;
+      --brand-soft: #eff6ff;
+      --brand-ink: #ffffff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success: #15803d;
+      --radius-sm: 8px;
+      --radius: 12px;
+      --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.05);
+      --shadow-md: 0 8px 24px rgba(28, 25, 23, 0.12);
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", Roboto, "Malgun Gothic", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+      overscroll-behavior: none;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 1280px;
+      margin: 0 auto;
+      background: var(--surface);
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    @media (min-width: 1280px) {
+      .app-shell {
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+    }
+
+    /* Top Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-width: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .save-status {
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .save-status.is-saved {
+      color: var(--success);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 14px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg);
+    }
+
+    .btn-secondary.is-active {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .btn-danger {
+      background: var(--surface);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-soft);
+    }
+
+    .btn-danger-solid {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger-solid:hover {
+      background: #b91c1c;
+    }
+
+    /* Workspace */
+    .workspace {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .workspace.is-hidden {
+      display: none;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 100%;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      flex-shrink: 0;
+    }
+
+    .sidebar-controls {
+      padding: var(--space-4);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      flex-shrink: 0;
+    }
+
+    .group-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .group-tabs.is-inline {
+      display: inline-grid;
+      min-width: 164px;
+      flex-shrink: 0;
+    }
+
+    .group-tab {
+      min-height: 38px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .group-tab:hover {
+      color: var(--ink);
+    }
+
+    .group-tab.is-active {
+      background: var(--surface);
+      color: var(--brand);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .group-tab:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 var(--space-3);
+      font: inherit;
+      font-size: 15px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .period-select {
+      width: 100%;
+      min-height: 40px;
+      padding: 0 var(--space-3);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .period-select.is-inline {
+      width: auto;
+      min-width: 128px;
+      min-height: 44px;
+      flex-shrink: 0;
+    }
+
+    .period-select:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .note-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: var(--space-2) var(--space-2) var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .date-group-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-3) var(--space-1);
+      margin-top: var(--space-2);
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+    }
+
+    .date-group-header:first-child {
+      margin-top: 0;
+      border-top: none;
+      padding-top: var(--space-1);
+    }
+
+    .date-group-header.is-title-group {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+      padding: var(--space-3) var(--space-3) var(--space-2);
+    }
+
+    .group-header-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+      line-height: 1.35;
+    }
+
+    .group-add-btn {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--brand);
+      font: inherit;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .group-add-btn:hover {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+    }
+
+    .group-add-btn:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .pin-mark {
+      color: var(--brand);
+      font-size: 13px;
+      margin-right: 4px;
+      vertical-align: 1px;
+    }
+
+    .note-item {
+      flex-shrink: 0;
+      width: 100%;
+      height: auto;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      cursor: pointer;
+      font: inherit;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .note-item:hover {
+      background: rgba(28, 25, 23, 0.04);
+    }
+
+    .note-item.is-active {
+      background: var(--brand-soft);
+      border-color: #bfdbfe;
+    }
+
+    .note-item:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: -2px;
+    }
+
+    .note-item-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.35;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .note-item-date {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--brand);
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+
+    .note-item-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .note-item-preview {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .sidebar-empty {
+      flex-shrink: 0;
+      padding: var(--space-8) var(--space-4);
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Full Overview List View */
+    .overview-pane {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--bg);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: var(--space-6) var(--space-4);
+    }
+
+    .overview-pane.is-visible {
+      display: flex;
+    }
+
+    .overview-inner {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    .overview-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      flex-shrink: 0;
+    }
+
+    .overview-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .overview-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex: 1;
+      max-width: 540px;
+      min-width: 240px;
+      flex-wrap: wrap;
+    }
+
+    .overview-controls .search-input {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .overview-groups {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    .overview-group {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .overview-date-heading {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--muted);
+      padding-bottom: var(--space-2);
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .overview-date-heading.is-title-group {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .overview-card {
+      flex-shrink: 0;
+      width: 100%;
+      height: auto;
+      text-align: left;
+      font: inherit;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--space-4);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-4);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+    }
+
+    .overview-card:hover {
+      border-color: var(--brand);
+      box-shadow: 0 4px 12px rgba(28, 25, 23, 0.08);
+    }
+
+    .overview-card:active {
+      transform: scale(0.995);
+    }
+
+    .overview-card:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .overview-card-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .overview-card-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .overview-card-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+
+    .overview-card-title.is-date-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--brand);
+    }
+
+    .overview-card-time {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .overview-card-body {
+      font-size: 14px;
+      color: #44403c;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .overview-card-body.is-empty {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .overview-thumb {
+      width: 128px;
+      height: 76px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: #ffffff;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .overview-thumb.bg-ruled {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 11px,
+        #e5e7eb 11px,
+        #e5e7eb 12px
+      );
+    }
+
+    .overview-thumb.bg-grid {
+      background-image:
+        linear-gradient(to right, #e5e7eb 1px, transparent 1px),
+        linear-gradient(to bottom, #e5e7eb 1px, transparent 1px);
+      background-size: 12px 12px;
+    }
+
+    /* Editor Pane */
+    .editor-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--surface);
+    }
+
+    .editor-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .editor-toolbar-left,
+    .editor-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .editor-date {
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .note-date-input {
+      flex-shrink: 0;
+      min-width: 148px;
+      min-height: 44px;
+      padding: 0 var(--space-3);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .note-date-input:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .editor-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-6);
+      gap: var(--space-4);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      min-height: 0;
+    }
+
+    .note-title-input {
+      width: 100%;
+      flex-shrink: 0;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 0 0 var(--space-3) 0;
+      font: inherit;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      background: transparent;
+    }
+
+    .note-title-input:focus {
+      outline: none;
+      border-bottom-color: var(--brand);
+    }
+
+    .note-content-input {
+      flex: 1;
+      width: 100%;
+      min-height: 280px;
+      border: none;
+      resize: none;
+      font: inherit;
+      font-size: 16px;
+      line-height: 1.75;
+      color: var(--ink);
+      background: transparent;
+    }
+
+    .note-content-input:focus {
+      outline: none;
+    }
+
+    .note-content-input.is-split {
+      flex: 0 0 auto;
+      min-height: 150px;
+      max-height: 240px;
+      padding-bottom: var(--space-3);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Mode Tabs (Text / Handwriting / Split) */
+    .mode-tabs {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+      align-self: flex-start;
+      flex-shrink: 0;
+    }
+
+    .mode-tab {
+      min-height: 38px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .mode-tab:hover {
+      color: var(--ink);
+    }
+
+    .mode-tab.is-active {
+      background: var(--surface);
+      color: var(--brand);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-tab:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    /* Handwriting Canvas Panel */
+    .handwriting-panel {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-height: 360px;
+      gap: var(--space-3);
+    }
+
+    .handwriting-panel.is-visible {
+      display: flex;
+    }
+
+    .pen-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      background: var(--sidebar-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .pen-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .pen-divider {
+      width: 1px;
+      height: 24px;
+      background: var(--border-strong);
+      margin: 0 2px;
+    }
+
+    .tool-btn {
+      min-height: 40px;
+      padding: 0 12px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .tool-btn:hover {
+      background: var(--bg);
+    }
+
+    .tool-btn.is-active {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .tool-btn:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .color-swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      background: var(--ink);
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .color-swatch:hover {
+      transform: scale(1.08);
+    }
+
+    .color-swatch.is-active {
+      border-color: var(--brand);
+      transform: scale(1.1);
+    }
+
+    .color-swatch:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .canvas-stage {
+      position: relative;
+      flex: 1;
+      min-height: 320px;
+      background-color: #ffffff;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: inset 0 1px 2px rgba(28, 25, 23, 0.04);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .canvas-stage.bg-ruled {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 31px,
+        #e5e7eb 31px,
+        #e5e7eb 32px
+      );
+      background-position: 0 12px;
+    }
+
+    .canvas-stage.bg-grid {
+      background-image:
+        linear-gradient(to right, #e5e7eb 1px, transparent 1px),
+        linear-gradient(to bottom, #e5e7eb 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .handwriting-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      color: var(--muted);
+      font-size: 15px;
+      padding: var(--space-4);
+      text-align: center;
+      opacity: 0.75;
+    }
+
+    .canvas-hint.is-hidden {
+      display: none;
+    }
+
+    /* Empty State */
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: var(--space-8) var(--space-6);
+      gap: var(--space-4);
+    }
+
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+    }
+
+    .empty-state h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .empty-state p {
+      margin: 0;
+      max-width: 360px;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    /* Inline Error Banner */
+    .error-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-bottom: 1px solid #fecaca;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .error-banner.is-visible {
+      display: flex;
+    }
+
+    .error-close {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+      z-index: 100;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      padding: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .modal-desc {
+      margin: 0;
+      font-size: 15px;
+      color: var(--muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-2);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Responsive Mobile / iPad Portrait Switching */
+    .mobile-back-btn {
+      display: inline-flex;
+    }
+
+    .workspace.view-list .editor-pane {
+      display: none;
+    }
+
+    .workspace.view-editor .sidebar {
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .sidebar {
+        width: 310px;
+      }
+
+      .mobile-back-btn {
+        display: none;
+      }
+
+      .workspace.view-list .editor-pane,
+      .workspace.view-editor .sidebar {
+        display: flex;
+      }
+
+      .editor-body {
+        padding: var(--space-8);
+      }
+
+      .overview-pane {
+        padding: var(--space-8) var(--space-6);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-group">
+        <h1 class="app-title">아이패드 노트</h1>
+        <span id="saveStatus" class="save-status" aria-live="polite">준비됨</span>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="overviewToggleBtn" class="btn btn-secondary">전체 리스트</button>
+        <button type="button" id="backupAllBtn" class="btn btn-secondary">전체 백업 (.json)</button>
+        <button type="button" id="restoreBtn" class="btn btn-secondary">백업 불러오기</button>
+        <input type="file" id="restoreFileInput" accept=".json,application/json" class="sr-only" aria-label="백업 파일 선택">
+      </div>
+    </header>
+
+    <div id="errorBanner" class="error-banner" role="alert">
+      <span id="errorText"></span>
+      <button type="button" id="errorCloseBtn" class="error-close">닫기</button>
+    </div>
+
+    <!-- Full Overview List -->
+    <section id="overviewPane" class="overview-pane" aria-label="전체 노트 리스트">
+      <div class="overview-inner">
+        <div class="overview-header">
+          <h2 id="overviewTitle" class="overview-title">제목별 노트 리스트</h2>
+          <div class="group-tabs is-inline" role="group" aria-label="목록 정리 기준">
+            <button type="button" class="group-tab is-active" data-group="title" aria-pressed="true">제목별</button>
+            <button type="button" class="group-tab" data-group="date" aria-pressed="false">날짜별</button>
+          </div>
+          <div class="overview-controls">
+            <label for="overviewPeriodSelect" class="sr-only">기간 필터</label>
+            <select id="overviewPeriodSelect" class="period-select is-inline" aria-label="기간 필터">
+              <option value="all">전체 기간</option>
+              <option value="week">이번 주</option>
+              <option value="month">이번 달</option>
+            </select>
+            <label for="overviewSearchInput" class="sr-only">전체 리스트 검색</label>
+            <input type="search" id="overviewSearchInput" class="search-input" placeholder="제목, 내용 또는 날짜(예: 2026-04) 검색..." autocomplete="off">
+            <button type="button" id="overviewNewNoteBtn" class="btn btn-primary">+ 새 노트</button>
+          </div>
+        </div>
+        <div id="overviewGroups" class="overview-groups"></div>
+      </div>
+    </section>
+
+    <div id="workspace" class="workspace view-list">
+      <aside class="sidebar" aria-label="노트 목록">
+        <div class="sidebar-controls">
+          <button type="button" id="newNoteBtn" class="btn btn-primary">+ 새 노트</button>
+          <label for="searchInput" class="sr-only">노트 검색</label>
+          <input type="search" id="searchInput" class="search-input" placeholder="제목, 내용, 날짜 검색..." autocomplete="off">
+          <label for="periodSelect" class="sr-only">기간 필터</label>
+          <select id="periodSelect" class="period-select" aria-label="기간 필터">
+            <option value="all">전체 기간</option>
+            <option value="week">이번 주</option>
+            <option value="month">이번 달</option>
+          </select>
+          <div class="group-tabs" role="group" aria-label="목록 정리 기준">
+            <button type="button" class="group-tab is-active" data-group="title" aria-pressed="true">제목별</button>
+            <button type="button" class="group-tab" data-group="date" aria-pressed="false">날짜별</button>
+          </div>
+        </div>
+        <div id="noteList" class="note-list" role="list"></div>
+      </aside>
+
+      <main class="editor-pane" aria-label="노트 편집기">
+        <div id="editorEmpty" class="empty-state">
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+              <line x1="10" y1="9" x2="8" y2="9"></line>
+            </svg>
+          </div>
+          <h2>작성된 노트가 없습니다</h2>
+          <p>새 노트를 만들어 바로 기록을 시작하거나, 이전에 저장한 백업 파일(.json)을 불러올 수 있습니다.</p>
+          <button type="button" id="emptyNewNoteBtn" class="btn btn-primary">+ 첫 노트 만들기</button>
+        </div>
+
+        <div id="editorActive" style="display: none; flex-direction: column; flex: 1; min-height: 0;">
+          <div class="editor-toolbar">
+            <div class="editor-toolbar-left">
+              <button type="button" id="backToListBtn" class="btn btn-secondary mobile-back-btn">← 목록</button>
+              <label for="noteDateInput" class="sr-only">노트 날짜</label>
+              <input type="date" id="noteDateInput" class="note-date-input">
+              <span id="noteUpdatedAt" class="editor-date"></span>
+            </div>
+            <div class="editor-toolbar-right">
+              <button type="button" id="pinNoteBtn" class="btn btn-secondary" aria-pressed="false">고정</button>
+              <button type="button" id="copyNoteBtn" class="btn btn-secondary">내용 복사</button>
+              <button type="button" id="downloadTxtBtn" class="btn btn-secondary">노트 저장 (.txt)</button>
+              <button type="button" id="deleteNoteBtn" class="btn btn-danger">삭제</button>
+            </div>
+          </div>
+
+          <div class="editor-body">
+            <label for="noteTitleInput" class="sr-only">노트 제목</label>
+            <input type="text" id="noteTitleInput" class="note-title-input" placeholder="제목을 입력하세요" autocomplete="off">
+
+            <div class="mode-tabs" role="tablist" aria-label="입력 모드 선택">
+              <button type="button" id="textModeBtn" class="mode-tab is-active" role="tab" aria-selected="true">텍스트</button>
+              <button type="button" id="handwritingModeBtn" class="mode-tab" role="tab" aria-selected="false">손글씨 필기</button>
+              <button type="button" id="splitModeBtn" class="mode-tab" role="tab" aria-selected="false">함께 보기</button>
+            </div>
+
+            <label for="noteContentInput" class="sr-only">노트 내용</label>
+            <textarea id="noteContentInput" class="note-content-input" placeholder="여기에 노트를 작성하세요..."></textarea>
+
+            <div id="handwritingPanel" class="handwriting-panel" aria-label="손글씨 필기 영역">
+              <div class="pen-toolbar">
+                <div class="pen-group">
+                  <button type="button" id="penToolBtn" class="tool-btn is-active">펜</button>
+                  <button type="button" id="highlighterToolBtn" class="tool-btn">형광펜</button>
+                  <button type="button" id="eraserToolBtn" class="tool-btn">지우개</button>
+                  <span class="pen-divider" aria-hidden="true"></span>
+                  <button type="button" class="color-swatch is-active" data-color="#1c1917" style="background:#1c1917;" aria-label="검정 잉크"></button>
+                  <button type="button" class="color-swatch" data-color="#2563eb" style="background:#2563eb;" aria-label="파랑 잉크"></button>
+                  <button type="button" class="color-swatch" data-color="#dc2626" style="background:#dc2626;" aria-label="빨강 잉크"></button>
+                  <button type="button" class="color-swatch" data-color="#15803d" style="background:#15803d;" aria-label="초록 잉크"></button>
+                  <button type="button" class="color-swatch" data-color="#facc15" style="background:#facc15;" aria-label="노랑 잉크"></button>
+                  <span class="pen-divider" aria-hidden="true"></span>
+                  <button type="button" class="tool-btn size-btn" data-size="2">얇게</button>
+                  <button type="button" class="tool-btn size-btn is-active" data-size="4">보통</button>
+                  <button type="button" class="tool-btn size-btn" data-size="8">굵게</button>
+                </div>
+                <div class="pen-group">
+                  <button type="button" class="tool-btn bg-btn is-active" data-bg="plain">무지</button>
+                  <button type="button" class="tool-btn bg-btn" data-bg="ruled">줄노트</button>
+                  <button type="button" class="tool-btn bg-btn" data-bg="grid">모눈</button>
+                  <span class="pen-divider" aria-hidden="true"></span>
+                  <button type="button" id="pencilOnlyBtn" class="tool-btn" aria-pressed="false" title="손바닥 터치를 무시하고 애플펜슬 입력만 받습니다">펜슬 전용</button>
+                  <button type="button" id="undoStrokeBtn" class="tool-btn">되돌리기</button>
+                  <button type="button" id="clearCanvasBtn" class="tool-btn">전체 지우기</button>
+                  <button type="button" id="downloadPngBtn" class="tool-btn">이미지 저장 (.png)</button>
+                </div>
+              </div>
+              <div id="canvasStage" class="canvas-stage">
+                <canvas id="handwritingCanvas" class="handwriting-canvas"></canvas>
+                <div id="canvasHint" class="canvas-hint">애플펜슬이나 손가락으로 자유롭게 필기하세요</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-card">
+      <h2 id="deleteModalTitle" class="modal-title">노트를 삭제할까요?</h2>
+      <p id="deleteModalDesc" class="modal-desc">삭제한 노트는 되돌릴 수 없습니다.</p>
+      <div class="modal-actions">
+        <button type="button" id="cancelDeleteBtn" class="btn btn-secondary">취소</button>
+        <button type="button" id="confirmDeleteBtn" class="btn btn-danger-solid">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // PWA Enhancement: Generate high-res PNG app icon for iPad Home Screen & dynamic Web App Manifest
+      function setupPwaAssets() {
+        try {
+          const iconCanvas = document.createElement('canvas');
+          iconCanvas.width = 512;
+          iconCanvas.height = 512;
+          const ictx = iconCanvas.getContext('2d');
+
+          ictx.fillStyle = '#2563eb';
+          ictx.fillRect(0, 0, 512, 512);
+
+          ictx.fillStyle = '#ffffff';
+          const px = 104, py = 84, pw = 304, ph = 344, pr = 36;
+          ictx.beginPath();
+          ictx.moveTo(px + pr, py);
+          ictx.lineTo(px + pw - pr, py);
+          ictx.quadraticCurveTo(px + pw, py, px + pw, py + pr);
+          ictx.lineTo(px + pw, py + ph - pr);
+          ictx.quadraticCurveTo(px + pw, py + ph, px + pw - pr, py + ph);
+          ictx.lineTo(px + pr, py + ph);
+          ictx.quadraticCurveTo(px, py + ph, px, py + ph - pr);
+          ictx.lineTo(px, py + pr);
+          ictx.quadraticCurveTo(px, py, px + pr, py);
+          ictx.closePath();
+          ictx.fill();
+
+          ictx.strokeStyle = '#cbd5e1';
+          ictx.lineWidth = 16;
+          ictx.lineCap = 'round';
+          [176, 240, 304].forEach((y, idx) => {
+            ictx.beginPath();
+            ictx.moveTo(156, y);
+            ictx.lineTo(idx === 2 ? 286 : 356, y);
+            ictx.stroke();
+          });
+
+          ictx.save();
+          ictx.translate(334, 336);
+          ictx.rotate(-Math.PI / 4);
+          ictx.fillStyle = '#f59e0b';
+          ictx.fillRect(-20, -64, 40, 118);
+          ictx.fillStyle = '#1c1917';
+          ictx.beginPath();
+          ictx.moveTo(-20, 54);
+          ictx.lineTo(20, 54);
+          ictx.lineTo(0, 88);
+          ictx.closePath();
+          ictx.fill();
+          ictx.restore();
+
+          const iconDataUrl = iconCanvas.toDataURL('image/png');
+
+          const appleIcon = document.createElement('link');
+          appleIcon.rel = 'apple-touch-icon';
+          appleIcon.sizes = '512x512';
+          appleIcon.href = iconDataUrl;
+          document.head.appendChild(appleIcon);
+
+          const manifest = {
+            name: '아이패드 노트',
+            short_name: '아이패드 노트',
+            start_url: window.location.href,
+            display: 'standalone',
+            background_color: '#f4f3ef',
+            theme_color: '#ffffff',
+            icons: [
+              { src: iconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const manifestLink = document.createElement('link');
+          manifestLink.rel = 'manifest';
+          manifestLink.href = URL.createObjectURL(manifestBlob);
+          document.head.appendChild(manifestLink);
+        } catch (err) {
+          // Ignore if canvas/blob is restricted
+        }
+
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      }
+
+      setupPwaAssets();
+
+      const STORAGE_KEY = 'ipad_simple_notes_v1';
+      const WEEKDAYS_KO = ['일', '월', '화', '수', '목', '금', '토'];
+
+      let notes = [];
+      let activeNoteId = null;
+      let searchQuery = '';
+      let periodFilter = 'all';
+      let storageAvailable = false;
+      let copyResetTimer = null;
+      let overviewOpen = false;
+      let listGroupMode = 'title';
+
+      // Handwriting state
+      let editorMode = 'text';
+      let penTool = 'pen';
+      let penColor = '#1c1917';
+      let penSize = 4;
+      let pencilOnly = false;
+      let activePointerId = null;
+      let currentStroke = null;
+
+      // DOM elements
+      const workspaceEl = document.getElementById('workspace');
+      const saveStatusEl = document.getElementById('saveStatus');
+      const errorBannerEl = document.getElementById('errorBanner');
+      const errorTextEl = document.getElementById('errorText');
+      const errorCloseBtn = document.getElementById('errorCloseBtn');
+
+      const overviewToggleBtn = document.getElementById('overviewToggleBtn');
+      const overviewPaneEl = document.getElementById('overviewPane');
+      const overviewTitleEl = document.getElementById('overviewTitle');
+      const overviewPeriodSelect = document.getElementById('overviewPeriodSelect');
+      const overviewSearchInput = document.getElementById('overviewSearchInput');
+      const overviewNewNoteBtn = document.getElementById('overviewNewNoteBtn');
+      const overviewGroupsEl = document.getElementById('overviewGroups');
+      const groupTabBtns = Array.from(document.querySelectorAll('.group-tab'));
+
+      const newNoteBtn = document.getElementById('newNoteBtn');
+      const emptyNewNoteBtn = document.getElementById('emptyNewNoteBtn');
+      const searchInput = document.getElementById('searchInput');
+      const periodSelect = document.getElementById('periodSelect');
+      const noteListEl = document.getElementById('noteList');
+
+      const editorEmptyEl = document.getElementById('editorEmpty');
+      const editorActiveEl = document.getElementById('editorActive');
+      const backToListBtn = document.getElementById('backToListBtn');
+      const noteDateInput = document.getElementById('noteDateInput');
+      const noteUpdatedAtEl = document.getElementById('noteUpdatedAt');
+      const noteTitleInput = document.getElementById('noteTitleInput');
+      const noteContentInput = document.getElementById('noteContentInput');
+
+      const pinNoteBtn = document.getElementById('pinNoteBtn');
+      const copyNoteBtn = document.getElementById('copyNoteBtn');
+      const downloadTxtBtn = document.getElementById('downloadTxtBtn');
+      const deleteNoteBtn = document.getElementById('deleteNoteBtn');
+
+      const backupAllBtn = document.getElementById('backupAllBtn');
+      const restoreBtn = document.getElementById('restoreBtn');
+      const restoreFileInput = document.getElementById('restoreFileInput');
+
+      const deleteModalEl = document.getElementById('deleteModal');
+      const deleteModalDescEl = document.getElementById('deleteModalDesc');
+      const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+      const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+      // Handwriting DOM elements
+      const textModeBtn = document.getElementById('textModeBtn');
+      const handwritingModeBtn = document.getElementById('handwritingModeBtn');
+      const splitModeBtn = document.getElementById('splitModeBtn');
+      const handwritingPanel = document.getElementById('handwritingPanel');
+      const penToolBtn = document.getElementById('penToolBtn');
+      const highlighterToolBtn = document.getElementById('highlighterToolBtn');
+      const eraserToolBtn = document.getElementById('eraserToolBtn');
+      const colorSwatches = Array.from(document.querySelectorAll('.color-swatch'));
+      const sizeBtns = Array.from(document.querySelectorAll('.size-btn'));
+      const bgBtns = Array.from(document.querySelectorAll('.bg-btn'));
+      const pencilOnlyBtn = document.getElementById('pencilOnlyBtn');
+      const undoStrokeBtn = document.getElementById('undoStrokeBtn');
+      const clearCanvasBtn = document.getElementById('clearCanvasBtn');
+      const downloadPngBtn = document.getElementById('downloadPngBtn');
+      const canvasStage = document.getElementById('canvasStage');
+      const handwritingCanvas = document.getElementById('handwritingCanvas');
+      const canvasHint = document.getElementById('canvasHint');
+      const ctx = handwritingCanvas.getContext('2d');
+
+      function checkStorage() {
+        try {
+          const testKey = '__ipad_note_test__';
+          window.localStorage.setItem(testKey, '1');
+          window.localStorage.removeItem(testKey);
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function showError(message) {
+        errorTextEl.textContent = message;
+        errorBannerEl.classList.add('is-visible');
+      }
+
+      function hideError() {
+        errorBannerEl.classList.remove('is-visible');
+      }
+
+      function updateSaveStatus(text, isSaved) {
+        saveStatusEl.textContent = text;
+        saveStatusEl.classList.toggle('is-saved', Boolean(isSaved));
+      }
+
+      function formatDateInput(timestamp) {
+        const d = new Date(timestamp);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function getTodayDateString() {
+        return formatDateInput(Date.now());
+      }
+
+      function formatTimeNow() {
+        const d = new Date();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        const ss = String(d.getSeconds()).padStart(2, '0');
+        return `${hh}:${mm}:${ss}`;
+      }
+
+      function formatDateTime(timestamp) {
+        const d = new Date(timestamp);
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const min = String(d.getMinutes()).padStart(2, '0');
+        return `${yyyy}.${mm}.${dd} ${hh}:${min}`;
+      }
+
+      function formatDateHeading(dateStr) {
+        if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr || '날짜 없음';
+        const parts = dateStr.split('-').map(Number);
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
+        const dayName = WEEKDAYS_KO[d.getDay()] || '';
+        const today = getTodayDateString();
+        const mm = String(parts[1]).padStart(2, '0');
+        const dd = String(parts[2]).padStart(2, '0');
+        const base = `${parts[0]}.${mm}.${dd} (${dayName})`;
+        return dateStr === today ? `${base} · 오늘` : base;
+      }
+
+      function sortNotesByDate() {
+        notes.sort((a, b) => {
+          const da = a.date || formatDateInput(a.updatedAt);
+          const db = b.date || formatDateInput(b.updatedAt);
+          if (db !== da) return db.localeCompare(da);
+          return b.updatedAt - a.updatedAt;
+        });
+      }
+
+      function loadNotes() {
+        storageAvailable = checkStorage();
+        const offlinePrefix = navigator.onLine === false ? '오프라인 ' : '';
+        if (!storageAvailable) {
+          updateSaveStatus(`${offlinePrefix}임시 자동 저장 모드`, false);
+          return;
+        }
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              notes = parsed
+                .filter((item) => item && typeof item.id === 'string' && typeof item.updatedAt === 'number')
+                .map((item) => ({
+                  ...item,
+                  date: typeof item.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date)
+                    ? item.date
+                    : formatDateInput(item.updatedAt),
+                  strokes: Array.isArray(item.strokes) ? item.strokes : [],
+                  paperBg: item.paperBg === 'ruled' || item.paperBg === 'grid' ? item.paperBg : 'plain',
+                  pinned: Boolean(item.pinned)
+                }));
+              sortNotesByDate();
+            }
+          }
+          updateSaveStatus(`${offlinePrefix}자동 저장 활성`, true);
+        } catch (err) {
+          storageAvailable = false;
+          updateSaveStatus(`${offlinePrefix}임시 자동 저장 모드`, false);
+        }
+      }
+
+      function persistNotes() {
+        const timeStr = formatTimeNow();
+        const offlinePrefix = navigator.onLine === false ? '오프라인 ' : '';
+        if (!storageAvailable) {
+          updateSaveStatus(`${offlinePrefix}임시 자동 저장됨 · ${timeStr}`, false);
+          return;
+        }
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+          updateSaveStatus(`${offlinePrefix}자동 저장됨 · ${timeStr}`, true);
+        } catch (err) {
+          updateSaveStatus('저장 공간 부족 — 파일 백업 필요', false);
+        }
+      }
+
+      function updatePeriodOptions() {
+        const months = Array.from(
+          new Set(
+            notes
+              .map((n) => (n.date || formatDateInput(n.updatedAt)).slice(0, 7))
+              .filter((m) => /^\d{4}-\d{2}$/.test(m))
+          )
+        ).sort((a, b) => b.localeCompare(a));
+
+        const buildOptions = (selectEl) => {
+          if (!selectEl) return;
+          selectEl.innerHTML = '';
+          const baseOptions = [
+            { value: 'all', label: '전체 기간' },
+            { value: 'week', label: '이번 주' },
+            { value: 'month', label: '이번 달' }
+          ];
+          baseOptions.forEach((opt) => {
+            const el = document.createElement('option');
+            el.value = opt.value;
+            el.textContent = opt.label;
+            selectEl.appendChild(el);
+          });
+          months.forEach((ym) => {
+            const parts = ym.split('-');
+            const el = document.createElement('option');
+            el.value = ym;
+            el.textContent = `${parts[0]}년 ${Number(parts[1])}월`;
+            selectEl.appendChild(el);
+          });
+          const validValues = new Set(['all', 'week', 'month', ...months]);
+          if (!validValues.has(periodFilter)) {
+            periodFilter = 'all';
+          }
+          selectEl.value = periodFilter;
+        };
+
+        buildOptions(periodSelect);
+        buildOptions(overviewPeriodSelect);
+      }
+
+      function matchesPeriod(note) {
+        if (periodFilter === 'all') return true;
+        const noteDateStr = note.date || formatDateInput(note.updatedAt);
+        const todayStr = getTodayDateString();
+        if (periodFilter === 'month') {
+          return noteDateStr.slice(0, 7) === todayStr.slice(0, 7);
+        }
+        if (periodFilter === 'week') {
+          const todayParts = todayStr.split('-').map(Number);
+          const todayObj = new Date(todayParts[0], todayParts[1] - 1, todayParts[2]);
+          const weekStart = new Date(todayObj.getTime() - 6 * 86400000);
+          const startStr = formatDateInput(weekStart.getTime());
+          return noteDateStr >= startStr && noteDateStr <= todayStr;
+        }
+        return noteDateStr.slice(0, 7) === periodFilter;
+      }
+
+      function setPeriodFilter(val) {
+        periodFilter = val || 'all';
+        if (periodSelect) periodSelect.value = periodFilter;
+        if (overviewPeriodSelect) overviewPeriodSelect.value = periodFilter;
+        renderList();
+      }
+
+      function getFilteredNotes() {
+        sortNotesByDate();
+        const q = searchQuery.trim().toLowerCase();
+        return notes.filter((n) => {
+          if (!matchesPeriod(n)) return false;
+          if (!q) return true;
+          const title = (n.title || '').toLowerCase();
+          const content = (n.content || '').toLowerCase();
+          const date = (n.date || '').toLowerCase();
+          return title.includes(q) || content.includes(q) || date.includes(q);
+        });
+      }
+
+      function groupNotesByDate(list) {
+        const groups = [];
+        const pinnedItems = list.filter((n) => n.pinned);
+        const normalItems = list.filter((n) => !n.pinned);
+
+        if (pinnedItems.length > 0) {
+          groups.push({ isPinnedGroup: true, label: '고정된 노트', items: pinnedItems });
+        }
+
+        const map = new Map();
+        normalItems.forEach((note) => {
+          const dateKey = note.date || formatDateInput(note.updatedAt);
+          if (!map.has(dateKey)) {
+            const entry = { date: dateKey, items: [] };
+            map.set(dateKey, entry);
+            groups.push(entry);
+          }
+          map.get(dateKey).items.push(note);
+        });
+        return groups;
+      }
+
+      function groupNotesByTitle(list) {
+        const groups = [];
+        const map = new Map();
+        list.forEach((note) => {
+          const titleKey = note.title && note.title.trim() ? note.title.trim() : '제목 없는 노트';
+          if (!map.has(titleKey)) {
+            const entry = { title: titleKey, hasPinned: false, items: [] };
+            map.set(titleKey, entry);
+            groups.push(entry);
+          }
+          const entry = map.get(titleKey);
+          if (note.pinned) entry.hasPinned = true;
+          entry.items.push(note);
+        });
+        groups.forEach((group) => {
+          group.items.sort((a, b) => {
+            if (Boolean(b.pinned) !== Boolean(a.pinned)) return b.pinned ? 1 : -1;
+            const da = a.date || formatDateInput(a.updatedAt);
+            const db = b.date || formatDateInput(b.updatedAt);
+            if (db !== da) return db.localeCompare(da);
+            return b.updatedAt - a.updatedAt;
+          });
+        });
+        groups.sort((a, b) => {
+          if (a.hasPinned !== b.hasPinned) return a.hasPinned ? -1 : 1;
+          return 0;
+        });
+        return groups;
+      }
+
+      function setListGroupMode(mode) {
+        listGroupMode = mode === 'date' ? 'date' : 'title';
+        groupTabBtns.forEach((btn) => {
+          const active = btn.dataset.group === listGroupMode;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+        if (overviewTitleEl) {
+          overviewTitleEl.textContent = listGroupMode === 'title' ? '제목별 노트 리스트' : '날짜별 노트 리스트';
+        }
+        renderList();
+      }
+
+      function getActiveNote() {
+        return notes.find((n) => n.id === activeNoteId) || null;
+      }
+
+      function setMobileView(mode) {
+        workspaceEl.classList.remove('view-list', 'view-editor');
+        workspaceEl.classList.add(mode === 'editor' ? 'view-editor' : 'view-list');
+      }
+
+      function setOverviewOpen(open) {
+        overviewOpen = Boolean(open);
+        overviewPaneEl.classList.toggle('is-visible', overviewOpen);
+        workspaceEl.classList.toggle('is-hidden', overviewOpen);
+        overviewToggleBtn.classList.toggle('is-active', overviewOpen);
+        overviewToggleBtn.textContent = overviewOpen ? '편집기로 돌아가기' : '전체 리스트';
+        if (overviewOpen) {
+          overviewSearchInput.value = searchQuery;
+          renderOverview();
+        } else if (editorMode === 'handwriting' || editorMode === 'split') {
+          requestAnimationFrame(() => resizeCanvas());
+        }
+      }
+
+      function renderThumbnailCanvas(canvas, note) {
+        const w = 128;
+        const h = 76;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const tctx = canvas.getContext('2d');
+        tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        tctx.clearRect(0, 0, w, h);
+
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        note.strokes.forEach((s) => {
+          if (!s || !Array.isArray(s.points)) return;
+          s.points.forEach((pt) => {
+            if (pt.x < minX) minX = pt.x;
+            if (pt.y < minY) minY = pt.y;
+            if (pt.x > maxX) maxX = pt.x;
+            if (pt.y > maxY) maxY = pt.y;
+          });
+        });
+
+        if (!isFinite(minX) || !isFinite(minY)) return;
+        const pad = 8;
+        const spanX = Math.max(maxX - minX, 80);
+        const spanY = Math.max(maxY - minY, 50);
+        const scale = Math.min((w - pad * 2) / spanX, (h - pad * 2) / spanY);
+        const offsetX = (w - spanX * scale) / 2 - minX * scale;
+        const offsetY = (h - spanY * scale) / 2 - minY * scale;
+
+        note.strokes.forEach((s) => {
+          if (!s || !Array.isArray(s.points) || s.points.length === 0) return;
+          tctx.save();
+          tctx.lineCap = 'round';
+          tctx.lineJoin = 'round';
+          if (s.tool === 'eraser') {
+            tctx.globalCompositeOperation = 'destination-out';
+            tctx.globalAlpha = 1;
+            tctx.strokeStyle = 'rgba(0,0,0,1)';
+            tctx.lineWidth = Math.max(2, s.size * 4 * scale);
+          } else if (s.tool === 'highlighter') {
+            tctx.globalCompositeOperation = 'source-over';
+            tctx.globalAlpha = 0.32;
+            tctx.strokeStyle = s.color || '#facc15';
+            tctx.lineWidth = Math.max(3, s.size * 4.5 * scale);
+          } else {
+            tctx.globalCompositeOperation = 'source-over';
+            tctx.globalAlpha = 1;
+            tctx.strokeStyle = s.color || '#1c1917';
+            tctx.lineWidth = Math.max(1, s.size * scale);
+          }
+          tctx.beginPath();
+          s.points.forEach((pt, idx) => {
+            const x = pt.x * scale + offsetX;
+            const y = pt.y * scale + offsetY;
+            if (idx === 0) tctx.moveTo(x, y);
+            else tctx.lineTo(x, y);
+          });
+          tctx.stroke();
+          tctx.restore();
+        });
+      }
+
+      function renderOverview() {
+        const filtered = getFilteredNotes();
+        overviewGroupsEl.innerHTML = '';
+
+        if (filtered.length === 0) {
+          const emptyDiv = document.createElement('div');
+          emptyDiv.className = 'sidebar-empty';
+          emptyDiv.textContent = searchQuery.trim() || periodFilter !== 'all'
+            ? '조건에 맞는 노트가 없습니다.'
+            : '작성된 노트가 없습니다.';
+          overviewGroupsEl.appendChild(emptyDiv);
+          return;
+        }
+
+        const groups = listGroupMode === 'title' ? groupNotesByTitle(filtered) : groupNotesByDate(filtered);
+        groups.forEach((group) => {
+          const section = document.createElement('div');
+          section.className = 'overview-group';
+
+          const heading = document.createElement('h3');
+          heading.className = 'overview-date-heading' + (listGroupMode === 'title' ? ' is-title-group' : '');
+
+          const headingLabel = document.createElement('span');
+          headingLabel.className = 'group-header-label';
+          headingLabel.textContent = listGroupMode === 'title'
+            ? group.title
+            : (group.isPinnedGroup ? group.label : formatDateHeading(group.date));
+          heading.appendChild(headingLabel);
+
+          if (listGroupMode === 'title' && group.title !== '제목 없는 노트') {
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className = 'group-add-btn';
+            addBtn.textContent = '+';
+            addBtn.title = `"${group.title}" 제목으로 오늘 새 노트 쓰기`;
+            addBtn.setAttribute('aria-label', `${group.title} 제목으로 오늘 새 노트 쓰기`);
+            addBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              createNewNote(true, group.title);
+            });
+            heading.appendChild(addBtn);
+          }
+
+          section.appendChild(heading);
+
+          group.items.forEach((note) => {
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'overview-card';
+
+            const main = document.createElement('div');
+            main.className = 'overview-card-main';
+
+            const top = document.createElement('div');
+            top.className = 'overview-card-top';
+
+            const titleEl = document.createElement('div');
+            titleEl.className = 'overview-card-title' + (listGroupMode === 'title' ? ' is-date-title' : '');
+            if (note.pinned) {
+              const pinSpan = document.createElement('span');
+              pinSpan.className = 'pin-mark';
+              pinSpan.textContent = '★';
+              pinSpan.setAttribute('aria-label', '고정됨');
+              titleEl.appendChild(pinSpan);
+            }
+            const titleText = listGroupMode === 'title'
+              ? formatDateHeading(note.date || formatDateInput(note.updatedAt))
+              : (note.title && note.title.trim() ? note.title.trim() : '제목 없는 노트');
+            titleEl.appendChild(document.createTextNode(titleText));
+
+            const timeEl = document.createElement('div');
+            timeEl.className = 'overview-card-time';
+            timeEl.textContent = formatDateTime(note.updatedAt);
+
+            top.appendChild(titleEl);
+            top.appendChild(timeEl);
+
+            const bodyEl = document.createElement('div');
+            bodyEl.className = 'overview-card-body';
+            const trimmedContent = (note.content || '').trim();
+            const hasDrawing = Array.isArray(note.strokes) && note.strokes.length > 0;
+            if (trimmedContent) {
+              bodyEl.textContent = trimmedContent;
+            } else if (hasDrawing) {
+              bodyEl.textContent = '손글씨 필기가 포함된 노트입니다.';
+              bodyEl.classList.add('is-empty');
+            } else {
+              bodyEl.textContent = '작성된 내용이 없습니다.';
+              bodyEl.classList.add('is-empty');
+            }
+
+            main.appendChild(top);
+            main.appendChild(bodyEl);
+            card.appendChild(main);
+
+            if (hasDrawing) {
+              const thumb = document.createElement('canvas');
+              thumb.className = 'overview-thumb';
+              if (note.paperBg === 'ruled') thumb.classList.add('bg-ruled');
+              if (note.paperBg === 'grid') thumb.classList.add('bg-grid');
+              thumb.setAttribute('aria-label', '손글씨 미리보기');
+              renderThumbnailCanvas(thumb, note);
+              card.appendChild(thumb);
+            }
+
+            card.addEventListener('click', () => {
+              setOverviewOpen(false);
+              selectNote(note.id, true);
+              if (!trimmedContent && hasDrawing && editorMode === 'text') {
+                setEditorMode('handwriting');
+              }
+            });
+
+            section.appendChild(card);
+          });
+
+          overviewGroupsEl.appendChild(section);
+        });
+      }
+
+      function renderList() {
+        updatePeriodOptions();
+        const filtered = getFilteredNotes();
+        noteListEl.innerHTML = '';
+
+        if (filtered.length === 0) {
+          const emptyDiv = document.createElement('div');
+          emptyDiv.className = 'sidebar-empty';
+          emptyDiv.textContent = searchQuery.trim() || periodFilter !== 'all'
+            ? '조건에 맞는 노트가 없습니다.'
+            : '노트가 없습니다.';
+          noteListEl.appendChild(emptyDiv);
+          if (overviewOpen) renderOverview();
+          return;
+        }
+
+        const groups = listGroupMode === 'title' ? groupNotesByTitle(filtered) : groupNotesByDate(filtered);
+        groups.forEach((group) => {
+          const headerEl = document.createElement('div');
+          headerEl.className = 'date-group-header' + (listGroupMode === 'title' ? ' is-title-group' : '');
+
+          const labelEl = document.createElement('span');
+          labelEl.className = 'group-header-label';
+          labelEl.textContent = listGroupMode === 'title'
+            ? group.title
+            : (group.isPinnedGroup ? group.label : formatDateHeading(group.date));
+          headerEl.appendChild(labelEl);
+
+          if (listGroupMode === 'title' && group.title !== '제목 없는 노트') {
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className = 'group-add-btn';
+            addBtn.textContent = '+';
+            addBtn.title = `"${group.title}" 제목으로 오늘 새 노트 쓰기`;
+            addBtn.setAttribute('aria-label', `${group.title} 제목으로 오늘 새 노트 쓰기`);
+            addBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              createNewNote(true, group.title);
+            });
+            headerEl.appendChild(addBtn);
+          }
+
+          noteListEl.appendChild(headerEl);
+
+          group.items.forEach((note) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'note-item' + (note.id === activeNoteId ? ' is-active' : '');
+            btn.setAttribute('role', 'listitem');
+
+            const primaryEl = document.createElement('div');
+            primaryEl.className = listGroupMode === 'title' ? 'note-item-date' : 'note-item-title';
+            if (note.pinned) {
+              const pinSpan = document.createElement('span');
+              pinSpan.className = 'pin-mark';
+              pinSpan.textContent = '★';
+              pinSpan.setAttribute('aria-label', '고정됨');
+              primaryEl.appendChild(pinSpan);
+            }
+            const primaryText = listGroupMode === 'title'
+              ? formatDateHeading(note.date || formatDateInput(note.updatedAt))
+              : (note.title && note.title.trim() ? note.title.trim() : '제목 없는 노트');
+            primaryEl.appendChild(document.createTextNode(primaryText));
+
+            const metaEl = document.createElement('div');
+            metaEl.className = 'note-item-meta';
+
+            const previewEl = document.createElement('span');
+            previewEl.className = 'note-item-preview';
+            const singleLine = (note.content || '').replace(/\s+/g, ' ').trim();
+            const hasDrawing = Array.isArray(note.strokes) && note.strokes.length > 0;
+            previewEl.textContent = singleLine || (hasDrawing ? '손글씨 필기' : '내용 없음');
+
+            metaEl.appendChild(previewEl);
+            btn.appendChild(primaryEl);
+            btn.appendChild(metaEl);
+
+            btn.addEventListener('click', () => {
+              selectNote(note.id, true);
+            });
+
+            noteListEl.appendChild(btn);
+          });
+        });
+
+        if (overviewOpen) {
+          renderOverview();
+        }
+      }
+
+      function renderEditor() {
+        const note = getActiveNote();
+        if (!note) {
+          editorEmptyEl.style.display = 'flex';
+          editorActiveEl.style.display = 'none';
+          return;
+        }
+
+        if (!Array.isArray(note.strokes)) {
+          note.strokes = [];
+        }
+        if (note.paperBg !== 'ruled' && note.paperBg !== 'grid') {
+          note.paperBg = 'plain';
+        }
+
+        editorEmptyEl.style.display = 'none';
+        editorActiveEl.style.display = 'flex';
+
+        const noteDate = note.date || getTodayDateString();
+        if (noteDateInput.value !== noteDate) {
+          noteDateInput.value = noteDate;
+        }
+        if (noteTitleInput.value !== note.title) {
+          noteTitleInput.value = note.title || '';
+        }
+        if (noteContentInput.value !== note.content) {
+          noteContentInput.value = note.content || '';
+        }
+        noteUpdatedAtEl.textContent = `수정: ${formatDateTime(note.updatedAt)}`;
+
+        const isPinned = Boolean(note.pinned);
+        pinNoteBtn.classList.toggle('is-active', isPinned);
+        pinNoteBtn.setAttribute('aria-pressed', String(isPinned));
+        pinNoteBtn.textContent = isPinned ? '★ 고정됨' : '고정';
+
+        applyPaperBg(note.paperBg);
+
+        if (editorMode === 'handwriting' || editorMode === 'split') {
+          requestAnimationFrame(() => resizeCanvas());
+        } else {
+          updateCanvasHint();
+        }
+      }
+
+      function togglePinActiveNote() {
+        const note = getActiveNote();
+        if (!note) return;
+        note.pinned = !note.pinned;
+        persistNotes();
+        renderList();
+        renderEditor();
+      }
+
+      function selectNote(id, openEditorOnMobile) {
+        activeNoteId = id;
+        renderList();
+        renderEditor();
+        if (openEditorOnMobile) {
+          setMobileView('editor');
+        }
+      }
+
+      function createNewNote(shouldFocus, presetTitle) {
+        hideError();
+        if (overviewOpen) {
+          setOverviewOpen(false);
+        }
+        const now = Date.now();
+        const safePreset = typeof presetTitle === 'string' ? presetTitle.trim() : '';
+        const newNote = {
+          id: 'note_' + now + '_' + Math.random().toString(36).slice(2, 7),
+          date: getTodayDateString(),
+          title: safePreset,
+          content: '',
+          strokes: [],
+          paperBg: 'plain',
+          pinned: false,
+          createdAt: now,
+          updatedAt: now
+        };
+        notes.unshift(newNote);
+        activeNoteId = newNote.id;
+        searchQuery = '';
+        searchInput.value = '';
+        overviewSearchInput.value = '';
+        if (periodFilter !== 'all') {
+          periodFilter = 'all';
+        }
+        sortNotesByDate();
+        persistNotes();
+        renderList();
+        renderEditor();
+        setMobileView('editor');
+        if (shouldFocus !== false && editorMode !== 'handwriting') {
+          if (safePreset) {
+            noteContentInput.focus();
+          } else {
+            noteTitleInput.focus();
+          }
+        }
+      }
+
+      function handleNoteEdit() {
+        const note = getActiveNote();
+        if (!note) return;
+
+        note.date = noteDateInput.value || getTodayDateString();
+        note.title = noteTitleInput.value;
+        note.content = noteContentInput.value;
+        note.updatedAt = Date.now();
+
+        sortNotesByDate();
+        noteUpdatedAtEl.textContent = `수정: ${formatDateTime(note.updatedAt)}`;
+        persistNotes();
+        renderList();
+      }
+
+      function openDeleteModal() {
+        const note = getActiveNote();
+        if (!note) return;
+        const label = note.title && note.title.trim() ? `"${note.title.trim()}"` : '이 노트';
+        deleteModalDescEl.textContent = `${label}를 삭제할까요? 삭제한 노트는 되돌릴 수 없습니다.`;
+        deleteModalEl.classList.add('is-open');
+        confirmDeleteBtn.focus();
+      }
+
+      function closeDeleteModal() {
+        deleteModalEl.classList.remove('is-open');
+      }
+
+      function confirmDelete() {
+        if (!activeNoteId) return;
+        notes = notes.filter((n) => n.id !== activeNoteId);
+        activeNoteId = notes.length > 0 ? notes[0].id : null;
+        persistNotes();
+        closeDeleteModal();
+        renderList();
+        renderEditor();
+        if (!activeNoteId) {
+          setMobileView('list');
+        }
+      }
+
+      function sanitizeFilename(name) {
+        const cleaned = (name || '제목_없는_노트')
+          .trim()
+          .replace(/[\\/:*?"<>|]+/g, '_')
+          .slice(0, 60);
+        return cleaned || '제목_없는_노트';
+      }
+
+      function triggerDownload(filename, content, mimeType) {
+        try {
+          const blob = new Blob([content], { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (err) {
+          showError('현재 미리보기 화면에서는 파일 저장이 제한될 수 있습니다. Safari에서 열어 사용해 주세요.');
+        }
+      }
+
+      function downloadCurrentNoteAsTxt() {
+        const note = getActiveNote();
+        if (!note) return;
+        hideError();
+        const title = note.title && note.title.trim() ? note.title.trim() : '제목 없는 노트';
+        const noteDate = note.date || formatDateInput(note.updatedAt);
+        const body = `${title}\n날짜: ${noteDate}\n수정일: ${formatDateTime(note.updatedAt)}\n\n${note.content || ''}`;
+        triggerDownload(`${sanitizeFilename(title)}.txt`, body, 'text/plain;charset=utf-8');
+      }
+
+      function backupAllNotesAsJson() {
+        hideError();
+        if (notes.length === 0) {
+          showError('백업할 노트가 없습니다. 먼저 노트를 작성해 주세요.');
+          return;
+        }
+        const d = new Date();
+        const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const payload = JSON.stringify({ version: 1, exportedAt: Date.now(), notes }, null, 2);
+        triggerDownload(`ipad-notes-backup-${stamp}.json`, payload, 'application/json;charset=utf-8');
+      }
+
+      function copyCurrentNote() {
+        const note = getActiveNote();
+        if (!note) return;
+        hideError();
+        const title = note.title && note.title.trim() ? note.title.trim() : '제목 없는 노트';
+        const text = `${title}\n\n${note.content || ''}`.trim();
+
+        const markCopied = () => {
+          copyNoteBtn.textContent = '복사됨';
+          if (copyResetTimer) clearTimeout(copyResetTimer);
+          copyResetTimer = setTimeout(() => {
+            copyNoteBtn.textContent = '내용 복사';
+          }, 1800);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(markCopied).catch(() => fallbackCopy(text, markCopied));
+        } else {
+          fallbackCopy(text, markCopied);
+        }
+      }
+
+      function fallbackCopy(text, onSuccess) {
+        try {
+          const temp = document.createElement('textarea');
+          temp.value = text;
+          temp.style.position = 'fixed';
+          temp.style.opacity = '0';
+          document.body.appendChild(temp);
+          temp.focus();
+          temp.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(temp);
+          if (ok) {
+            onSuccess();
+          } else {
+            showError('클립보드 복사에 실패했습니다. 텍스트를 직접 선택해 복사해 주세요.');
+          }
+        } catch (err) {
+          showError('클립보드 복사에 실패했습니다. 텍스트를 직접 선택해 복사해 주세요.');
+        }
+      }
+
+      function handleRestoreFile(event) {
+        hideError();
+        const file = event.target.files && event.target.files[0];
+        event.target.value = '';
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            const imported = Array.isArray(parsed) ? parsed : parsed && Array.isArray(parsed.notes) ? parsed.notes : null;
+            if (!imported) {
+              showError('올바른 백업 파일(.json) 형식이 아닙니다.');
+              return;
+            }
+            const existingMap = new Map(notes.map((n) => [n.id, n]));
+            let addedOrUpdated = 0;
+
+            imported.forEach((item) => {
+              if (!item || typeof item !== 'object') return;
+              const id = typeof item.id === 'string' && item.id ? item.id : 'note_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+              const updatedAt = typeof item.updatedAt === 'number' ? item.updatedAt : Date.now();
+              const normalized = {
+                id,
+                date: typeof item.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date)
+                  ? item.date
+                  : formatDateInput(updatedAt),
+                title: typeof item.title === 'string' ? item.title : '',
+                content: typeof item.content === 'string' ? item.content : '',
+                strokes: Array.isArray(item.strokes) ? item.strokes : [],
+                paperBg: item.paperBg === 'ruled' || item.paperBg === 'grid' ? item.paperBg : 'plain',
+                pinned: Boolean(item.pinned),
+                createdAt: typeof item.createdAt === 'number' ? item.createdAt : updatedAt,
+                updatedAt
+              };
+              const prev = existingMap.get(id);
+              if (!prev || normalized.updatedAt >= prev.updatedAt) {
+                existingMap.set(id, normalized);
+                addedOrUpdated += 1;
+              }
+            });
+
+            if (addedOrUpdated === 0) {
+              showError('불러올 수 있는 새 노트가 없습니다.');
+              return;
+            }
+
+            notes = Array.from(existingMap.values());
+            sortNotesByDate();
+            activeNoteId = notes[0].id;
+            persistNotes();
+            renderList();
+            renderEditor();
+            setMobileView('editor');
+          } catch (err) {
+            showError('파일을 읽는 중 오류가 발생했습니다. .json 백업 파일인지 확인해 주세요.');
+          }
+        };
+        reader.onerror = () => {
+          showError('파일을 열 수 없습니다.');
+        };
+        reader.readAsText(file, 'utf-8');
+      }
+
+      // Handwriting Canvas Logic
+      function updateCanvasHint() {
+        const note = getActiveNote();
+        const hasStrokes = Boolean(note && Array.isArray(note.strokes) && note.strokes.length > 0) || Boolean(currentStroke);
+        canvasHint.classList.toggle('is-hidden', hasStrokes);
+      }
+
+      function setEditorMode(mode) {
+        editorMode = mode === 'handwriting' || mode === 'split' ? mode : 'text';
+        const showText = editorMode === 'text' || editorMode === 'split';
+        const showCanvas = editorMode === 'handwriting' || editorMode === 'split';
+
+        textModeBtn.classList.toggle('is-active', editorMode === 'text');
+        textModeBtn.setAttribute('aria-selected', String(editorMode === 'text'));
+        handwritingModeBtn.classList.toggle('is-active', editorMode === 'handwriting');
+        handwritingModeBtn.setAttribute('aria-selected', String(editorMode === 'handwriting'));
+        splitModeBtn.classList.toggle('is-active', editorMode === 'split');
+        splitModeBtn.setAttribute('aria-selected', String(editorMode === 'split'));
+
+        noteContentInput.style.display = showText ? 'block' : 'none';
+        noteContentInput.classList.toggle('is-split', editorMode === 'split');
+        handwritingPanel.classList.toggle('is-visible', showCanvas);
+
+        if (showCanvas) {
+          requestAnimationFrame(() => resizeCanvas());
+        }
+      }
+
+      function getStrokeWidth(stroke, pressure) {
+        if (stroke.tool === 'eraser') {
+          return stroke.size * 4;
+        }
+        if (stroke.tool === 'highlighter') {
+          return stroke.size * 4.5;
+        }
+        const p = typeof pressure === 'number' && pressure > 0 ? pressure : 0.5;
+        return Math.max(1, stroke.size * (0.65 + p * 0.7));
+      }
+
+      function applyStrokeStyle(targetCtx, stroke) {
+        targetCtx.lineCap = 'round';
+        targetCtx.lineJoin = 'round';
+        if (stroke.tool === 'eraser') {
+          targetCtx.globalCompositeOperation = 'destination-out';
+          targetCtx.globalAlpha = 1;
+          targetCtx.strokeStyle = 'rgba(0, 0, 0, 1)';
+          targetCtx.fillStyle = 'rgba(0, 0, 0, 1)';
+        } else if (stroke.tool === 'highlighter') {
+          targetCtx.globalCompositeOperation = 'source-over';
+          targetCtx.globalAlpha = 0.32;
+          targetCtx.strokeStyle = stroke.color || '#facc15';
+          targetCtx.fillStyle = stroke.color || '#facc15';
+        } else {
+          targetCtx.globalCompositeOperation = 'source-over';
+          targetCtx.globalAlpha = 1;
+          targetCtx.strokeStyle = stroke.color || '#1c1917';
+          targetCtx.fillStyle = stroke.color || '#1c1917';
+        }
+      }
+
+      function drawDot(stroke, pt, targetCtx) {
+        const c = targetCtx || ctx;
+        c.save();
+        applyStrokeStyle(c, stroke);
+        const radius = getStrokeWidth(stroke, pt.p) / 2;
+        c.beginPath();
+        c.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      }
+
+      function drawSegment(stroke, p0, p1, p2, targetCtx) {
+        const c = targetCtx || ctx;
+        c.save();
+        applyStrokeStyle(c, stroke);
+        c.lineWidth = getStrokeWidth(stroke, p1.p);
+        c.beginPath();
+        const mid1x = (p0.x + p1.x) / 2;
+        const mid1y = (p0.y + p1.y) / 2;
+        const mid2x = (p1.x + p2.x) / 2;
+        const mid2y = (p1.y + p2.y) / 2;
+        c.moveTo(mid1x, mid1y);
+        c.quadraticCurveTo(p1.x, p1.y, mid2x, mid2y);
+        c.stroke();
+        c.restore();
+      }
+
+      function drawStrokeOnContext(targetCtx, stroke) {
+        if (!stroke || !Array.isArray(stroke.points) || stroke.points.length === 0) return;
+        const pts = stroke.points;
+        if (pts.length === 1) {
+          drawDot(stroke, pts[0], targetCtx);
+          return;
+        }
+        if (stroke.tool === 'highlighter') {
+          targetCtx.save();
+          applyStrokeStyle(targetCtx, stroke);
+          targetCtx.lineWidth = getStrokeWidth(stroke, 0.5);
+          targetCtx.beginPath();
+          targetCtx.moveTo(pts[0].x, pts[0].y);
+          if (pts.length === 2) {
+            targetCtx.lineTo(pts[1].x, pts[1].y);
+          } else {
+            for (let i = 1; i < pts.length - 1; i++) {
+              const midX = (pts[i].x + pts[i + 1].x) / 2;
+              const midY = (pts[i].y + pts[i + 1].y) / 2;
+              targetCtx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+            }
+            const last = pts[pts.length - 1];
+            targetCtx.lineTo(last.x, last.y);
+          }
+          targetCtx.stroke();
+          targetCtx.restore();
+          return;
+        }
+        if (pts.length === 2) {
+          targetCtx.save();
+          applyStrokeStyle(targetCtx, stroke);
+          targetCtx.lineWidth = getStrokeWidth(stroke, pts[1].p);
+          targetCtx.beginPath();
+          targetCtx.moveTo(pts[0].x, pts[0].y);
+          targetCtx.lineTo(pts[1].x, pts[1].y);
+          targetCtx.stroke();
+          targetCtx.restore();
+          return;
+        }
+        targetCtx.save();
+        applyStrokeStyle(targetCtx, stroke);
+        targetCtx.lineWidth = getStrokeWidth(stroke, pts[0].p);
+        targetCtx.beginPath();
+        targetCtx.moveTo(pts[0].x, pts[0].y);
+        targetCtx.lineTo((pts[0].x + pts[1].x) / 2, (pts[0].y + pts[1].y) / 2);
+        targetCtx.stroke();
+        targetCtx.restore();
+
+        for (let i = 1; i < pts.length - 1; i++) {
+          drawSegment(stroke, pts[i - 1], pts[i], pts[i + 1], targetCtx);
+        }
+
+        const last = pts[pts.length - 1];
+        const prev = pts[pts.length - 2];
+        targetCtx.save();
+        applyStrokeStyle(targetCtx, stroke);
+        targetCtx.lineWidth = getStrokeWidth(stroke, last.p);
+        targetCtx.beginPath();
+        targetCtx.moveTo((prev.x + last.x) / 2, (prev.y + last.y) / 2);
+        targetCtx.lineTo(last.x, last.y);
+        targetCtx.stroke();
+        targetCtx.restore();
+      }
+
+      function drawStroke(stroke) {
+        drawStrokeOnContext(ctx, stroke);
+      }
+
+      function redrawCanvas() {
+        const rect = canvasStage.getBoundingClientRect();
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        const note = getActiveNote();
+        if (note && Array.isArray(note.strokes)) {
+          note.strokes.forEach((stroke) => drawStroke(stroke));
+        }
+        if (currentStroke) {
+          drawStroke(currentStroke);
+        }
+        updateCanvasHint();
+      }
+
+      function resizeCanvas() {
+        if ((editorMode !== 'handwriting' && editorMode !== 'split') || overviewOpen) return;
+        const rect = canvasStage.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.round(rect.width * dpr);
+        const targetH = Math.round(rect.height * dpr);
+        if (handwritingCanvas.width !== targetW || handwritingCanvas.height !== targetH) {
+          handwritingCanvas.width = targetW;
+          handwritingCanvas.height = targetH;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        redrawCanvas();
+      }
+
+      function getCanvasPoint(e) {
+        const rect = handwritingCanvas.getBoundingClientRect();
+        const x = Math.round((e.clientX - rect.left) * 10) / 10;
+        const y = Math.round((e.clientY - rect.top) * 10) / 10;
+        const rawPressure = e.pointerType === 'pen' && typeof e.pressure === 'number' && e.pressure > 0
+          ? e.pressure
+          : 0.5;
+        const p = Math.round(rawPressure * 100) / 100;
+        return { x, y, p };
+      }
+
+      function saveDrawingChange() {
+        const note = getActiveNote();
+        if (!note) return;
+        note.updatedAt = Date.now();
+        sortNotesByDate();
+        noteUpdatedAtEl.textContent = `수정: ${formatDateTime(note.updatedAt)}`;
+        persistNotes();
+        renderList();
+      }
+
+      function handleCanvasPointerDown(e) {
+        const note = getActiveNote();
+        if (!note) return;
+        if (pencilOnly && e.pointerType === 'touch') return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (activePointerId !== null) return;
+
+        e.preventDefault();
+        activePointerId = e.pointerId;
+        try {
+          handwritingCanvas.setPointerCapture(e.pointerId);
+        } catch (err) {
+          // Ignore if capture is not supported
+        }
+
+        const pt = getCanvasPoint(e);
+        currentStroke = {
+          tool: penTool,
+          color: penColor,
+          size: penSize,
+          points: [pt]
+        };
+        drawDot(currentStroke, pt);
+        updateCanvasHint();
+      }
+
+      function handleCanvasPointerMove(e) {
+        if (e.pointerId !== activePointerId || !currentStroke) return;
+        e.preventDefault();
+
+        const events = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [e];
+        const list = events && events.length > 0 ? events : [e];
+        let added = false;
+
+        list.forEach((ev) => {
+          const pt = getCanvasPoint(ev);
+          const pts = currentStroke.points;
+          const prev = pts[pts.length - 1];
+          const dx = pt.x - prev.x;
+          const dy = pt.y - prev.y;
+          if (dx * dx + dy * dy < 1.5) return;
+
+          pts.push(pt);
+          added = true;
+          if (currentStroke.tool !== 'highlighter') {
+            if (pts.length === 2) {
+              ctx.save();
+              applyStrokeStyle(ctx, currentStroke);
+              ctx.lineWidth = getStrokeWidth(currentStroke, pt.p);
+              ctx.beginPath();
+              ctx.moveTo(pts[0].x, pts[0].y);
+              ctx.lineTo((pts[0].x + pts[1].x) / 2, (pts[0].y + pts[1].y) / 2);
+              ctx.stroke();
+              ctx.restore();
+            } else if (pts.length >= 3) {
+              drawSegment(currentStroke, pts[pts.length - 3], pts[pts.length - 2], pts[pts.length - 1]);
+            }
+          }
+        });
+
+        if (added && currentStroke.tool === 'highlighter') {
+          redrawCanvas();
+        }
+      }
+
+      function finishCanvasStroke(e) {
+        if (e.pointerId !== activePointerId || !currentStroke) return;
+        e.preventDefault();
+        try {
+          if (handwritingCanvas.hasPointerCapture(e.pointerId)) {
+            handwritingCanvas.releasePointerCapture(e.pointerId);
+          }
+        } catch (err) {
+          // Ignore
+        }
+
+        const note = getActiveNote();
+        if (note) {
+          if (!Array.isArray(note.strokes)) note.strokes = [];
+          note.strokes.push(currentStroke);
+          currentStroke = null;
+          activePointerId = null;
+          redrawCanvas();
+          saveDrawingChange();
+        } else {
+          currentStroke = null;
+          activePointerId = null;
+        }
+      }
+
+      function applyPaperBg(bg) {
+        const safeBg = bg === 'ruled' || bg === 'grid' ? bg : 'plain';
+        canvasStage.classList.remove('bg-ruled', 'bg-grid');
+        if (safeBg === 'ruled') {
+          canvasStage.classList.add('bg-ruled');
+        } else if (safeBg === 'grid') {
+          canvasStage.classList.add('bg-grid');
+        }
+        bgBtns.forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.bg === safeBg);
+        });
+      }
+
+      function setPenTool(tool) {
+        penTool = tool === 'eraser' || tool === 'highlighter' ? tool : 'pen';
+        penToolBtn.classList.toggle('is-active', penTool === 'pen');
+        highlighterToolBtn.classList.toggle('is-active', penTool === 'highlighter');
+        eraserToolBtn.classList.toggle('is-active', penTool === 'eraser');
+
+        if (penTool === 'highlighter' && penColor === '#1c1917') {
+          penColor = '#facc15';
+          colorSwatches.forEach((b) => b.classList.toggle('is-active', b.dataset.color === penColor));
+        }
+      }
+
+      function undoLastStroke() {
+        const note = getActiveNote();
+        if (!note || !Array.isArray(note.strokes) || note.strokes.length === 0) return;
+        note.strokes.pop();
+        redrawCanvas();
+        saveDrawingChange();
+      }
+
+      function clearCanvasStrokes() {
+        const note = getActiveNote();
+        if (!note || !Array.isArray(note.strokes) || note.strokes.length === 0) return;
+        note.strokes = [];
+        redrawCanvas();
+        saveDrawingChange();
+      }
+
+      function downloadCanvasAsPng() {
+        const note = getActiveNote();
+        if (!note) return;
+        hideError();
+        if (!Array.isArray(note.strokes) || note.strokes.length === 0) {
+          showError('저장할 손글씨 필기가 없습니다. 먼저 필기를 작성해 주세요.');
+          return;
+        }
+        try {
+          const rect = canvasStage.getBoundingClientRect();
+          const logicalW = Math.max(Math.round(rect.width), 800);
+          const logicalH = Math.max(Math.round(rect.height), 500);
+          const dpr = 2;
+
+          const outCanvas = document.createElement('canvas');
+          outCanvas.width = logicalW * dpr;
+          outCanvas.height = logicalH * dpr;
+          const outCtx = outCanvas.getContext('2d');
+          outCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          outCtx.fillStyle = '#ffffff';
+          outCtx.fillRect(0, 0, logicalW, logicalH);
+
+          if (note.paperBg === 'ruled') {
+            outCtx.strokeStyle = '#e5e7eb';
+            outCtx.lineWidth = 1;
+            outCtx.beginPath();
+            for (let y = 43.5; y < logicalH; y += 32) {
+              outCtx.moveTo(0, y);
+              outCtx.lineTo(logicalW, y);
+            }
+            outCtx.stroke();
+          } else if (note.paperBg === 'grid') {
+            outCtx.strokeStyle = '#e5e7eb';
+            outCtx.lineWidth = 1;
+            outCtx.beginPath();
+            for (let x = 28.5; x < logicalW; x += 28) {
+              outCtx.moveTo(x, 0);
+              outCtx.lineTo(x, logicalH);
+            }
+            for (let y = 28.5; y < logicalH; y += 28) {
+              outCtx.moveTo(0, y);
+              outCtx.lineTo(logicalW, y);
+            }
+            outCtx.stroke();
+          }
+
+          const inkCanvas = document.createElement('canvas');
+          inkCanvas.width = logicalW * dpr;
+          inkCanvas.height = logicalH * dpr;
+          const inkCtx = inkCanvas.getContext('2d');
+          inkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          note.strokes.forEach((stroke) => drawStrokeOnContext(inkCtx, stroke));
+
+          outCtx.drawImage(inkCanvas, 0, 0, logicalW, logicalH);
+
+          const title = note.title && note.title.trim() ? note.title.trim() : '손글씨_노트';
+          const dateStr = note.date || formatDateInput(note.updatedAt);
+          const filename = `${sanitizeFilename(title)}-${dateStr}.png`;
+
+          const dataUrl = outCanvas.toDataURL('image/png');
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        } catch (err) {
+          showError('현재 미리보기 화면에서는 이미지 저장이 제한될 수 있습니다. Safari나 단독 실행 환경에서 이용해 주세요.');
+        }
+      }
+
+      // Event bindings
+      groupTabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => setListGroupMode(btn.dataset.group));
+      });
+
+      periodSelect.addEventListener('change', (e) => setPeriodFilter(e.target.value));
+      overviewPeriodSelect.addEventListener('change', (e) => setPeriodFilter(e.target.value));
+
+      overviewToggleBtn.addEventListener('click', () => setOverviewOpen(!overviewOpen));
+      overviewNewNoteBtn.addEventListener('click', () => createNewNote(true));
+      overviewSearchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        searchInput.value = searchQuery;
+        renderList();
+      });
+
+      textModeBtn.addEventListener('click', () => setEditorMode('text'));
+      handwritingModeBtn.addEventListener('click', () => setEditorMode('handwriting'));
+      splitModeBtn.addEventListener('click', () => setEditorMode('split'));
+
+      penToolBtn.addEventListener('click', () => setPenTool('pen'));
+      highlighterToolBtn.addEventListener('click', () => setPenTool('highlighter'));
+      eraserToolBtn.addEventListener('click', () => setPenTool('eraser'));
+
+      colorSwatches.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          penColor = btn.dataset.color || '#1c1917';
+          colorSwatches.forEach((b) => b.classList.toggle('is-active', b === btn));
+          if (penTool === 'eraser') {
+            setPenTool('pen');
+          }
+        });
+      });
+
+      sizeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          penSize = Number(btn.dataset.size) || 4;
+          sizeBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        });
+      });
+
+      bgBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const note = getActiveNote();
+          const chosen = btn.dataset.bg === 'ruled' || btn.dataset.bg === 'grid' ? btn.dataset.bg : 'plain';
+          applyPaperBg(chosen);
+          if (note) {
+            note.paperBg = chosen;
+            saveDrawingChange();
+          }
+        });
+      });
+
+      pencilOnlyBtn.addEventListener('click', () => {
+        pencilOnly = !pencilOnly;
+        pencilOnlyBtn.classList.toggle('is-active', pencilOnly);
+        pencilOnlyBtn.setAttribute('aria-pressed', String(pencilOnly));
+      });
+
+      undoStrokeBtn.addEventListener('click', undoLastStroke);
+      clearCanvasBtn.addEventListener('click', clearCanvasStrokes);
+      downloadPngBtn.addEventListener('click', downloadCanvasAsPng);
+
+      handwritingCanvas.addEventListener('pointerdown', handleCanvasPointerDown);
+      handwritingCanvas.addEventListener('pointermove', handleCanvasPointerMove);
+      handwritingCanvas.addEventListener('pointerup', finishCanvasStroke);
+      handwritingCanvas.addEventListener('pointercancel', finishCanvasStroke);
+      handwritingCanvas.addEventListener('touchstart', (e) => {
+        if (editorMode === 'handwriting' || editorMode === 'split') e.preventDefault();
+      }, { passive: false });
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const canvasObserver = new ResizeObserver(() => resizeCanvas());
+        canvasObserver.observe(canvasStage);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      newNoteBtn.addEventListener('click', () => createNewNote(true));
+      emptyNewNoteBtn.addEventListener('click', () => createNewNote(true));
+      errorCloseBtn.addEventListener('click', hideError);
+
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        overviewSearchInput.value = searchQuery;
+        renderList();
+      });
+
+      noteDateInput.addEventListener('input', handleNoteEdit);
+      noteDateInput.addEventListener('change', handleNoteEdit);
+      noteTitleInput.addEventListener('input', handleNoteEdit);
+      noteContentInput.addEventListener('input', handleNoteEdit);
+
+      backToListBtn.addEventListener('click', () => {
+        setMobileView('list');
+      });
+
+      pinNoteBtn.addEventListener('click', togglePinActiveNote);
+      copyNoteBtn.addEventListener('click', copyCurrentNote);
+      downloadTxtBtn.addEventListener('click', downloadCurrentNoteAsTxt);
+      deleteNoteBtn.addEventListener('click', openDeleteModal);
+
+      backupAllBtn.addEventListener('click', backupAllNotesAsJson);
+      restoreBtn.addEventListener('click', () => restoreFileInput.click());
+      restoreFileInput.addEventListener('change', handleRestoreFile);
+
+      cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+      confirmDeleteBtn.addEventListener('click', confirmDelete);
+      deleteModalEl.addEventListener('click', (e) => {
+        if (e.target === deleteModalEl) closeDeleteModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && deleteModalEl.classList.contains('is-open')) {
+          closeDeleteModal();
+        }
+      });
+
+      window.addEventListener('pagehide', () => {
+        if (notes.length > 0) persistNotes();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden' && notes.length > 0) {
+          persistNotes();
+        }
+      });
+      window.addEventListener('online', () => {
+        if (storageAvailable) updateSaveStatus('자동 저장 활성', true);
+      });
+      window.addEventListener('offline', () => {
+        if (storageAvailable) updateSaveStatus('오프라인 자동 저장 활성', true);
+      });
+
+      // Initialize
+      loadNotes();
+      if (notes.length > 0) {
+        activeNoteId = notes[0].id;
+        renderList();
+        renderEditor();
+        setMobileView('editor');
+      } else {
+        createNewNote(false);
+      }
+    })();
+  </script>
+</body>
+</html>
